@@ -6,7 +6,7 @@
   xsi:type="TaskPaneApp">
 
   <Id>8b0f6c31-7a42-4d9e-9b51-2a6c8f3d1057</Id>
-  <Version>1.0.6.0</Version>
+  <Version>1.0.7.0</Version>
   <ProviderName>Die-Budget</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Die-Budget Automation"/>
@@ -52,11 +52,7 @@
             <Title resid="GetStarted.Title"/>
             <Description resid="GetStarted.Description"/>
             <LearnMoreUrl resid="GetStarted.LearnMoreUrl"/>
-          </GetStarted>
-
-          <FunctionFile resid="Taskpane.Url"/>
-
-          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+          </GetStarted><ExtensionPoint xsi:type="PrimaryCommandSurface">
             <OfficeTab id="TabHome">
               <Group id="DieBudgetGroup">
                 <Label resid="Group.Label"/>
@@ -77,9 +73,7 @@
                     <bt:Image size="32" resid="Icon.32"/>
                     <bt:Image size="80" resid="Icon.80"/>
                   </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>DieBudgetPane</TaskpaneId>
-                    <SourceLocation resid="Taskpane.Url"/>
+                  <Action xsi:type="ShowTaskpane"><SourceLocation resid="Taskpane.Url"/>
                   </Action>
                 </Control>
               </Group>
