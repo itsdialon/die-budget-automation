@@ -1,9 +1,16 @@
 let eventQueue = Promise.resolve();
 let worksheetListenerRegistered = false;
+let initializationStage = "Loading Office.js";
 
 function setStatus(message) {
   const element = document.getElementById("status");
   if (element) element.textContent = message;
+}
+
+function errorDetails(error) {
+  const code = error && error.code ? " [" + error.code + "]" : "";
+  const message = error && error.message ? error.message : String(error);
+  return message + code;
 }
 
 function isRelevantAddress(address) {
@@ -35,15 +42,22 @@ Office.onReady(async (info) => {
     return;
   }
 
-  try {
-    if (Office.addin && typeof Office.addin.setStartupBehavior === "function") {
+  // Startup behavior is helpful, but it must not prevent event registration.
+  // Some clients may reject this call even when the task pane itself can run.
+  initializationStage = "Configuring automatic startup";
+  if (Office.addin && typeof Office.addin.setStartupBehavior === "function") {
+    try {
       await Office.addin.setStartupBehavior(Office.StartupBehavior.load);
+    } catch (startupError) {
+      console.warn("Could not configure automatic startup:", startupError);
     }
+  }
 
+  try {
     await registerWorksheetListener();
   } catch (error) {
-    setStatus("Initialization error: " + error.message);
-    console.error(error);
+    setStatus("Initialization error at " + initializationStage + ": " + errorDetails(error));
+    console.error("Die-Budget initialization failed at " + initializationStage, error);
   }
 });
 
@@ -51,7 +65,10 @@ async function registerWorksheetListener() {
   if (worksheetListenerRegistered) return;
 
   await Excel.run(async (context) => {
+    initializationStage = "Opening the Die-Budget worksheet";
     const ws = context.workbook.worksheets.getItem("Die-Budget");
+
+    initializationStage = "Checking the hidden processing ledger";
     const legacyRange = ws.getRange("X2:X17");
     let helper = context.workbook.worksheets.getItemOrNullObject("_DieBudgetAutomation");
 
@@ -61,13 +78,15 @@ async function registerWorksheetListener() {
 
     const legacyValues = legacyRange.values;
 
-    // Create the helper sheet if needed. Otherwise, keep the existing ledger.
     if (helper.isNullObject) {
+      initializationStage = "Creating the hidden processing ledger";
       helper = context.workbook.worksheets.add("_DieBudgetAutomation");
+
       const initialLedger = legacyValues.map(row => [row[0]]);
       if (!initialLedger[0][0]) initialLedger[0][0] = "Processed this month";
       helper.getRange("A1:A16").values = initialLedger;
     } else {
+      initializationStage = "Reading the hidden processing ledger";
       const ledgerRange = helper.getRange("A1:A16");
       ledgerRange.load("values");
       await context.sync();
@@ -75,27 +94,29 @@ async function registerWorksheetListener() {
       const ledgerValues = ledgerRange.values;
       if (!ledgerValues[0][0]) ledgerValues[0][0] = "Processed this month";
 
-      // Merge any remaining legacy TRUE markers into the hidden ledger.
-      // A TRUE flag is never overwritten by a blank or FALSE value.
+      // Preserve every legacy TRUE flag so an already-counted amount is
+      // never added to the balance a second time.
       for (let i = 1; i < 16; i++) {
         if (legacyValues[i][0] === true) ledgerValues[i][0] = true;
       }
       ledgerRange.values = ledgerValues;
     }
 
-    // Always remove the old helper labels/flags from the visible budget sheet.
-    // X2:X17 was confirmed empty before the add-in created its tracking data.
+    initializationStage = "Cleaning the visible helper cells";
     legacyRange.clear(Excel.ClearApplyTo.contents);
     ws.getRange("X:X").format.columnHidden = true;
 
+    initializationStage = "Hiding the internal ledger";
     helper.visibility = Excel.SheetVisibility.veryHidden;
 
-    // Listen only to the user's checkbox/reset cells.
+    initializationStage = "Registering checkbox change events";
     ws.onChanged.add(handleWorksheetChanged);
+
     await context.sync();
   });
 
   worksheetListenerRegistered = true;
+  initializationStage = "Ready";
   setStatus("Die-Budget Automation is active. Listening for H3:H17 and F18.");
 }
 
@@ -105,8 +126,8 @@ function handleWorksheetChanged(event) {
   eventQueue = eventQueue
     .then(() => processBudgetChanges())
     .catch((error) => {
-      setStatus("Automation error: " + error.message);
-      console.error(error);
+      setStatus("Automation error: " + errorDetails(error));
+      console.error("Die-Budget event processing failed", error);
     });
 }
 
@@ -128,6 +149,7 @@ async function processBudgetChanges() {
     processedRange.load("values");
     await context.sync();
 
+    // Reset the checkboxes and ledger while retaining the balances.
     if (resetCell.values[0][0] === true) {
       statusesRange.values = Array.from({ length: 15 }, () => [false]);
       processedRange.clear(Excel.ClearApplyTo.contents);
@@ -165,7 +187,8 @@ async function processBudgetChanges() {
       balancesRange.values = balances;
       processedRange.values = processed;
       await context.sync();
-      setStatus(`Processed ${itemsProcessed} item(s). Total added: ${totalAdded}.`);
+
+      setStatus("Processed " + itemsProcessed + " item(s). Total added: " + totalAdded + ".");
     } else {
       setStatus("No new checked items to process.");
     }
