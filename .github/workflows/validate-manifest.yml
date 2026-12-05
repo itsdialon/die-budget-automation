@@ -1,10 +1,11 @@
-name: Validate Office Add-in manifest (production)
+name: Validate Office Add-in manifest and JavaScript
 
 on:
   push:
     branches: [main]
     paths:
       - "manifest.xml"
+      - "taskpane-v4.js"
       - ".github/workflows/validate-manifest.yml"
   workflow_dispatch:
 
@@ -18,5 +19,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check task pane JavaScript syntax
+        run: node --check taskpane-v4.js
       - name: Validate manifest against Office schema
         run: npx --yes office-addin-manifest validate -p manifest.xml
