@@ -6,6 +6,7 @@ on:
     paths:
       - "manifest.xml"
       - "taskpane-v4.js"
+      - "taskpane-v5.js"
       - ".github/workflows/validate-manifest.yml"
   workflow_dispatch:
 
@@ -20,6 +21,6 @@ jobs:
         with:
           node-version: 20
       - name: Check task pane JavaScript syntax
-        run: node --check taskpane-v4.js
+        run: node --check taskpane-v4.js && node --check taskpane-v5.js
       - name: Validate manifest against Office schema
         run: npx --yes office-addin-manifest validate -p manifest.xml
