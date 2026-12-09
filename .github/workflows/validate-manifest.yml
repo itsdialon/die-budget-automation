@@ -12,6 +12,7 @@ on:
       - "taskpane-v8.js"
       - "taskpane-v9.js"
       - "taskpane-v10.js"
+      - "taskpane-v11.js"
       - ".github/workflows/validate-manifest.yml"
   workflow_dispatch:
 
@@ -26,6 +27,6 @@ jobs:
         with:
           node-version: 20
       - name: Check task pane JavaScript syntax
-        run: node --check taskpane-v4.js && node --check taskpane-v5.js && node --check taskpane-v6.js && node --check taskpane-v7.js && node --check taskpane-v8.js && node --check taskpane-v9.js && node --check taskpane-v10.js
+        run: node --check taskpane-v4.js && node --check taskpane-v5.js && node --check taskpane-v6.js && node --check taskpane-v7.js && node --check taskpane-v8.js && node --check taskpane-v9.js && node --check taskpane-v10.js && node --check taskpane-v11.js
       - name: Validate manifest against Office schema
         run: npx --yes office-addin-manifest validate -p manifest.xml
