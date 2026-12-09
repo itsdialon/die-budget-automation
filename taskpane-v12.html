@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Die-Budget Automation</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 24px; color: #333; }
+    h1 { color: #217346; font-size: 30px; }
+    #status { padding: 12px; background: #f1f5f1; border-radius: 6px; overflow-wrap: anywhere; }
+    #hide-panel { margin-top: 16px; padding: 10px 14px; border: 0; border-radius: 6px; background: #217346; color: white; font-size: 15px; cursor: pointer; }
+    #hide-panel:hover { opacity: .9; }
+    #build { color: #777; font-size: 11px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <h1>Die-Budget Automation</h1>
+  <p id="status">Build 1.7.0 loading...</p>
+  <p>Checkbox automation uses Excel change events and a backup monitor.</p>
+  <p>Use the button below to hide this panel without stopping the automation. Keep the workbook open.</p>
+  <button id="hide-panel" type="button">Hide panel — keep automation running</button>
+  <p id="build">Build 1.7.0</p>
+  <script src="taskpane-v12.js?v=20261208-4"></script>
+</body>
+</html>
